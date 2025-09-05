@@ -1,0 +1,192 @@
+<nb-layout>
+  <nb-layout-column>
+    <div class="task-list-container">
+      <div class="header">
+        <h1>Tasks</h1>
+        <button nbButton status="primary" routerLink="/tasks/new">
+          <nb-icon icon="plus-outline"></nb-icon>
+          New Task
+        </button>
+      </div>
+
+      <nb-card>
+        <nb-card-body>
+          <div class="filters">
+            <div class="search-box">
+              <nb-form-field>
+                <nb-icon nbPrefix icon="search-outline"></nb-icon>
+                <input 
+                  nbInput 
+                  placeholder="Search tasks..." 
+                  [ngModel]="searchTerm()"
+                  (ngModelChange)="searchTerm.set($event)"
+                >
+              </nb-form-field>
+            </div>
+            
+            <div class="filter-group">
+              <label>Filter by state:</label>
+              <nb-select 
+                [ngModel]="filterState()" 
+                (ngModelChange)="filterState.set($event)"
+                placeholder="All States"
+              >
+                <nb-option value="all">All States</nb-option>
+                <nb-option value="in queue">In Queue</nb-option>
+                <nb-option value="in progress">In Progress</nb-option>
+                <nb-option value="done">Done</nb-option>
+              </nb-select>
+            </div>
+          </div>
+        </nb-card-body>
+      </nb-card>
+
+      <div class="task-stats">
+        <nb-card>
+          <nb-card-body>
+            <div class="stat">
+              <div class="stat-number">{{ tasks().length }}</div>
+              <div class="stat-label">Total Tasks</div>
+            </div>
+          </nb-card-body>
+        </nb-card>
+        
+        <nb-card>
+          <nb-card-body>
+            <div class="stat">
+              <div class="stat-number">{{ inQueueCount }}</div>
+              <div class="stat-label">In Queue</div>
+            </div>
+          </nb-card-body>
+        </nb-card>
+        
+        <nb-card>
+          <nb-card-body>
+            <div class="stat">
+              <div class="stat-number">{{ inProgressCount }}</div>
+              <div class="stat-label">In Progress</div>
+            </div>
+          </nb-card-body>
+        </nb-card>
+        
+        <nb-card>
+          <nb-card-body>
+            <div class="stat">
+              <div class="stat-number">{{ doneCount }}</div>
+              <div class="stat-label">Done</div>
+            </div>
+          </nb-card-body>
+        </nb-card>
+      </div>
+
+      <div class="task-grid" *ngIf="filteredTasks().length > 0; else noTasks">
+        <nb-card *ngFor="let task of filteredTasks()" class="task-card">
+          <nb-card-header>
+            <div class="task-header">
+              <div class="task-title-section">
+                <h3 class="task-title">{{ task.name }}</h3>
+                <span 
+                  class="task-state-badge"
+                  [class]="'task-state-badge task-state-' + task.state"
+                >
+                  {{ task.state }}
+                </span>
+              </div>
+              <div class="task-actions">
+                <button 
+                  nbButton 
+                  status="basic" 
+                  size="small"
+                  [routerLink]="['/tasks', task.id, 'edit']"
+                >
+                  <nb-icon icon="edit-outline"></nb-icon>
+                </button>
+                <button 
+                  nbButton 
+                  status="danger" 
+                  size="small"
+                  (click)="deleteTask(task.id)"
+                >
+                  <nb-icon icon="trash-2-outline"></nb-icon>
+                </button>
+              </div>
+            </div>
+          </nb-card-header>
+          
+          <nb-card-body>
+            <p class="task-description">{{ task.description }}</p>
+            
+            <div class="task-meta">
+              <div class="meta-item">
+                <nb-icon icon="calendar-outline"></nb-icon>
+                <strong>Created:</strong> {{ formatDate(task.createdAt) }}
+              </div>
+              <div class="meta-item">
+                <nb-icon icon="edit-outline"></nb-icon>
+                <strong>Modified:</strong> {{ formatDate(task.modifiedAt) }}
+              </div>
+              <div class="meta-item" *ngIf="task.assignedUserId">
+                <nb-icon icon="person-outline"></nb-icon>
+                <strong>Assigned to:</strong> {{ getUserName(task.assignedUserId) }}
+              </div>
+            </div>
+            
+            <div class="task-controls">
+              <div class="control-group">
+                <label>State:</label>
+                <select 
+                  [(ngModel)]="task.state" 
+                  (ngModelChange)="updateTaskState(task.id, $event)"
+                  class="form-control"
+                >
+                  <option value="in queue">In Queue</option>
+                  <option value="in progress">In Progress</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+              
+              <div class="control-group">
+                <label>Assign to:</label>
+                <select 
+                  [(ngModel)]="task.assignedUserId" 
+                  (ngModelChange)="assignTaskToUser(task.id, $event)"
+                  class="form-control"
+                >
+                  <option value="">Unassigned</option>
+                  <option *ngFor="let user of users()" [value]="user.id">
+                    {{ user.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </nb-card-body>
+          
+        </nb-card>
+      </div>
+
+      <ng-template #noTasks>
+        <nb-card>
+          <nb-card-body>
+            <div class="no-tasks">
+              <nb-icon icon="file-text-outline" class="no-tasks-icon"></nb-icon>
+              <h3>No tasks found</h3>
+              <p *ngIf="filterState() !== 'all' || searchTerm()">
+                Try adjusting your filters or search terms.
+              </p>
+              <p *ngIf="filterState() === 'all' && !searchTerm()">
+                Get started by creating your first task!
+              </p>
+              <button 
+                nbButton 
+                status="primary" 
+                routerLink="/tasks/new"
+              >
+                Create First Task
+              </button>
+            </div>
+          </nb-card-body>
+        </nb-card>
+      </ng-template>
+    </div>
+  </nb-layout-column>
+</nb-layout>
